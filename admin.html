@@ -1,0 +1,924 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>StreamDeals — Admin Panel</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+    :root{
+      --bg:#0a0a0f;--bg2:#12121a;--bg3:#1a1a26;--bg4:#22223a;
+      --accent:#7c3aed;--accent2:#a855f7;--green:#22c55e;--red:#ef4444;--gold:#f59e0b;
+      --text:#f1f1f1;--muted:#9ca3af;--border:rgba(255,255,255,0.08);
+    }
+    html{scroll-behavior:smooth}
+    body{font-family:'Inter',sans-serif;background:var(--bg);color:var(--text);min-height:100vh}
+
+    /* ═══ LOGIN PAGE ═══ */
+    #loginPage{
+      display:flex;align-items:center;justify-content:center;
+      min-height:100vh;
+      background:radial-gradient(ellipse 60% 50% at 50% 0%,rgba(124,58,237,0.2),transparent 70%);
+    }
+    .login-box{
+      background:var(--bg2);border:1px solid rgba(124,58,237,0.3);
+      border-radius:20px;padding:44px 40px;width:100%;max-width:420px;margin:16px;
+      box-shadow:0 20px 60px rgba(0,0,0,0.5);
+    }
+    .login-logo{font-size:1.6rem;font-weight:800;margin-bottom:6px}
+    .login-logo span{color:var(--accent2)}
+    .login-sub{color:var(--muted);font-size:.88rem;margin-bottom:32px}
+    .login-label{display:block;font-size:.82rem;font-weight:600;margin-bottom:6px;color:var(--muted)}
+    .login-input{
+      width:100%;background:var(--bg3);border:1px solid var(--border);
+      border-radius:10px;padding:12px 14px;color:#fff;font-size:.95rem;
+      outline:none;transition:border-color .2s;margin-bottom:16px;
+    }
+    .login-input:focus{border-color:var(--accent2)}
+    .login-btn{
+      width:100%;background:linear-gradient(135deg,var(--accent),var(--accent2));
+      color:#fff;border:none;padding:13px;border-radius:10px;
+      font-weight:700;font-size:1rem;cursor:pointer;
+      transition:opacity .2s,transform .15s;
+    }
+    .login-btn:hover{opacity:.9;transform:translateY(-1px)}
+    .login-err{color:var(--red);font-size:.85rem;margin-top:12px;display:none;text-align:center}
+
+    /* ═══ ADMIN LAYOUT ═══ */
+    #adminPage{display:none}
+    .admin-wrap{display:flex;min-height:100vh}
+
+    /* SIDEBAR */
+    .sidebar{
+      width:240px;background:var(--bg2);border-right:1px solid var(--border);
+      padding:24px 0;display:flex;flex-direction:column;
+      position:fixed;top:0;left:0;bottom:0;z-index:50;
+    }
+    .sb-logo{padding:0 20px 24px;font-size:1.2rem;font-weight:800;border-bottom:1px solid var(--border)}
+    .sb-logo span{color:var(--accent2)}
+    .sb-badge{font-size:.65rem;background:var(--accent);color:#fff;padding:2px 8px;border-radius:999px;margin-left:6px;vertical-align:middle}
+    .sb-nav{flex:1;padding:16px 0}
+    .sb-item{
+      display:flex;align-items:center;gap:10px;padding:11px 20px;
+      color:var(--muted);cursor:pointer;font-size:.9rem;font-weight:500;
+      transition:all .2s;border-left:3px solid transparent;
+    }
+    .sb-item:hover{color:#fff;background:rgba(255,255,255,0.04)}
+    .sb-item.active{color:#fff;background:rgba(124,58,237,0.15);border-left-color:var(--accent2)}
+    .sb-item .icon{font-size:1.1rem;width:22px;text-align:center}
+    .sb-logout{
+      margin:16px;padding:11px;background:rgba(239,68,68,0.1);border:1px solid rgba(239,68,68,0.2);
+      border-radius:10px;color:var(--red);cursor:pointer;font-weight:600;font-size:.88rem;
+      text-align:center;transition:background .2s;
+    }
+    .sb-logout:hover{background:rgba(239,68,68,0.2)}
+
+    /* MAIN CONTENT */
+    .main{margin-left:240px;flex:1;padding:28px;min-height:100vh}
+
+    /* TOPBAR */
+    .topbar{display:flex;align-items:center;justify-content:space-between;margin-bottom:28px}
+    .topbar-title{font-size:1.4rem;font-weight:800}
+    .topbar-right{display:flex;align-items:center;gap:12px}
+    .topbar-view{
+      display:flex;align-items:center;gap:6px;
+      background:var(--bg2);border:1px solid var(--border);
+      padding:8px 16px;border-radius:8px;font-size:.85rem;color:var(--muted);
+      text-decoration:none;cursor:pointer;transition:border-color .2s;
+    }
+    .topbar-view:hover{border-color:var(--accent2);color:#fff}
+
+    /* TABS / PANELS */
+    .tab-panel{display:none}
+    .tab-panel.show{display:block}
+
+    /* STAT CARDS */
+    .stats-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:16px;margin-bottom:28px}
+    .stat-card{
+      background:var(--bg2);border:1px solid var(--border);border-radius:14px;padding:20px;
+    }
+    .stat-num{font-size:2rem;font-weight:800;line-height:1}
+    .stat-label{color:var(--muted);font-size:.82rem;margin-top:4px}
+    .stat-card.green .stat-num{color:var(--green)}
+    .stat-card.red .stat-num{color:var(--red)}
+    .stat-card.gold .stat-num{color:var(--gold)}
+    .stat-card.purple .stat-num{color:var(--accent2)}
+
+    /* SECTION CARD */
+    .section-card{background:var(--bg2);border:1px solid var(--border);border-radius:16px;padding:24px;margin-bottom:24px}
+    .section-card-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:20px}
+    .section-card-title{font-size:1rem;font-weight:700}
+
+    /* BUTTONS */
+    .btn{padding:9px 18px;border-radius:8px;font-weight:600;font-size:.85rem;cursor:pointer;border:none;transition:all .2s}
+    .btn-green{background:var(--green);color:#fff}
+    .btn-green:hover{background:#16a34a}
+    .btn-purple{background:var(--accent);color:#fff}
+    .btn-purple:hover{background:var(--accent2)}
+    .btn-red{background:transparent;border:1px solid var(--red);color:var(--red)}
+    .btn-red:hover{background:rgba(239,68,68,0.1)}
+    .btn-outline{background:transparent;border:1px solid var(--border);color:var(--muted)}
+    .btn-outline:hover{border-color:var(--accent2);color:#fff}
+    .btn-gold{background:var(--gold);color:#000}
+    .btn-gold:hover{background:#d97706}
+
+    /* SERVICES TABLE */
+    .services-table{width:100%;border-collapse:collapse}
+    .services-table th{text-align:left;padding:10px 12px;font-size:.78rem;color:var(--muted);font-weight:600;text-transform:uppercase;letter-spacing:.5px;border-bottom:1px solid var(--border)}
+    .services-table td{padding:12px;border-bottom:1px solid rgba(255,255,255,0.04);font-size:.88rem;vertical-align:middle}
+    .services-table tr:hover td{background:rgba(255,255,255,0.02)}
+    .svc-icon{font-size:1.5rem}
+    .badge{display:inline-flex;align-items:center;padding:3px 10px;border-radius:999px;font-size:.75rem;font-weight:600}
+    .badge-green{background:rgba(34,197,94,0.15);color:var(--green)}
+    .badge-red{background:rgba(239,68,68,0.15);color:var(--red)}
+    .badge-gold{background:rgba(245,158,11,0.15);color:var(--gold)}
+    .table-actions{display:flex;gap:8px}
+
+    /* TOGGLE SWITCH */
+    .toggle{position:relative;width:44px;height:24px;cursor:pointer}
+    .toggle input{opacity:0;width:0;height:0}
+    .toggle-slider{
+      position:absolute;inset:0;background:var(--bg4);border-radius:999px;
+      transition:.3s;
+    }
+    .toggle-slider::before{
+      content:'';position:absolute;width:18px;height:18px;
+      left:3px;top:3px;background:#fff;border-radius:50%;transition:.3s;
+    }
+    .toggle input:checked + .toggle-slider{background:var(--green)}
+    .toggle input:checked + .toggle-slider::before{transform:translateX(20px)}
+
+    /* FORM ELEMENTS */
+    .form-row{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:16px}
+    .form-row.three{grid-template-columns:1fr 1fr 1fr}
+    .form-row.one{grid-template-columns:1fr}
+    .form-group{display:flex;flex-direction:column;gap:6px}
+    .form-group label{font-size:.82rem;font-weight:600;color:var(--muted)}
+    .form-input,.form-select{
+      background:var(--bg3);border:1px solid var(--border);border-radius:9px;
+      padding:10px 12px;color:#fff;font-size:.9rem;outline:none;
+      transition:border-color .2s;width:100%;
+    }
+    .form-input:focus,.form-select:focus{border-color:var(--accent2)}
+    .form-input.icon-preview{font-size:1.4rem;text-align:center}
+
+    /* ICON PICKER */
+    .icon-grid{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+    .icon-opt{
+      width:44px;height:44px;border:2px solid var(--border);border-radius:8px;
+      display:flex;align-items:center;justify-content:center;font-size:1.3rem;
+      cursor:pointer;transition:all .2s;
+    }
+    .icon-opt:hover,.icon-opt.selected{border-color:var(--accent2);background:rgba(124,58,237,0.15)}
+
+    /* INLINE EDIT */
+    .inline-edit{
+      background:var(--bg3);border:1px solid var(--border);
+      border-radius:7px;padding:6px 10px;color:#fff;font-size:.85rem;
+      outline:none;width:90px;transition:border-color .2s;
+    }
+    .inline-edit:focus{border-color:var(--accent2)}
+    .inline-edit.wide{width:140px}
+
+    /* MODAL */
+    .modal-overlay{
+      position:fixed;inset:0;background:rgba(0,0,0,0.75);z-index:200;
+      display:flex;align-items:center;justify-content:center;
+      opacity:0;pointer-events:none;transition:opacity .25s;
+    }
+    .modal-overlay.show{opacity:1;pointer-events:all}
+    .modal-box{
+      background:var(--bg2);border:1px solid rgba(124,58,237,0.3);
+      border-radius:20px;padding:32px;width:100%;max-width:520px;margin:16px;
+      transform:scale(.96);transition:transform .25s;position:relative;
+      max-height:90vh;overflow-y:auto;
+    }
+    .modal-overlay.show .modal-box{transform:scale(1)}
+    .modal-title{font-size:1.2rem;font-weight:800;margin-bottom:20px}
+    .modal-close{position:absolute;top:16px;right:18px;background:none;border:none;color:var(--muted);font-size:1.3rem;cursor:pointer}
+
+    /* SETTINGS */
+    .settings-section{margin-bottom:32px}
+    .settings-label{font-size:.88rem;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:1px;margin-bottom:16px;padding-bottom:8px;border-bottom:1px solid var(--border)}
+
+    /* PASSWORD CHANGE */
+    .pw-row{display:flex;gap:12px;align-items:flex-end}
+
+    /* TOAST */
+    .toast{
+      position:fixed;bottom:28px;right:28px;z-index:999;
+      background:var(--bg3);border:1px solid var(--border);border-radius:12px;
+      padding:14px 20px;font-size:.88rem;font-weight:600;
+      transform:translateY(80px);opacity:0;transition:all .3s;
+      display:flex;align-items:center;gap:10px;
+    }
+    .toast.show{transform:translateY(0);opacity:1}
+    .toast.success{border-color:var(--green);color:var(--green)}
+    .toast.error{border-color:var(--red);color:var(--red)}
+
+    /* RESPONSIVE */
+    @media(max-width:768px){
+      .sidebar{transform:translateX(-100%)}
+      .main{margin-left:0}
+      .form-row{grid-template-columns:1fr}
+      .form-row.three{grid-template-columns:1fr}
+    }
+  </style>
+</head>
+<body>
+
+<!-- ═══════════════════════════════════════
+     LOGIN PAGE
+═══════════════════════════════════════ -->
+<div id="loginPage">
+  <div class="login-box">
+    <div class="login-logo">Stream<span>Deals</span></div>
+    <div class="login-sub">🔐 Owner Admin Panel — Secure Login</div>
+
+    <label class="login-label">Username</label>
+    <input class="login-input" type="text" id="loginUser" placeholder="Enter username" autocomplete="username"/>
+
+    <label class="login-label">Password</label>
+    <input class="login-input" type="password" id="loginPass" placeholder="Enter password" autocomplete="current-password" onkeydown="if(event.key==='Enter')doLogin()"/>
+
+    <button class="login-btn" onclick="doLogin()">Login to Admin Panel →</button>
+    <div class="login-err" id="loginErr">❌ Wrong username or password!</div>
+
+    <div style="margin-top:20px;padding:12px;background:rgba(124,58,237,0.1);border-radius:8px;font-size:.8rem;color:var(--muted);text-align:center">
+      Default: <b style="color:#fff">admin</b> / <b style="color:#fff">admin123</b><br>
+      <span style="font-size:.75rem">(Settings se change kar sakte ho)</span>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════
+     ADMIN PAGE
+═══════════════════════════════════════ -->
+<div id="adminPage">
+  <div class="admin-wrap">
+
+    <!-- SIDEBAR -->
+    <div class="sidebar">
+      <div class="sb-logo">Stream<span>Deals</span> <span class="sb-badge">ADMIN</span></div>
+      <nav class="sb-nav">
+        <div class="sb-item active" onclick="showTab('dashboard',this)"><span class="icon">📊</span> Dashboard</div>
+        <div class="sb-item" onclick="showTab('services',this)"><span class="icon">📦</span> Services</div>
+        <div class="sb-item" onclick="showTab('add',this)"><span class="icon">➕</span> Add New</div>
+        <div class="sb-item" onclick="showTab('bundles',this)"><span class="icon">💎</span> Bundles</div>
+        <div class="sb-item" onclick="showTab('settings',this)"><span class="icon">⚙️</span> Settings</div>
+      </nav>
+      <div class="sb-logout" onclick="doLogout()">🚪 Logout</div>
+    </div>
+
+    <!-- MAIN -->
+    <div class="main">
+      <div class="topbar">
+        <div class="topbar-title" id="tabTitle">📊 Dashboard</div>
+        <div class="topbar-right">
+          <a href="streamdeals.html" target="_blank" class="topbar-view">🌐 View Website ↗</a>
+        </div>
+      </div>
+
+      <!-- ─── DASHBOARD TAB ─── -->
+      <div class="tab-panel show" id="tab-dashboard">
+        <div class="stats-row" id="statsRow"></div>
+
+        <div class="section-card">
+          <div class="section-card-head">
+            <div class="section-card-title">📋 All Services Overview</div>
+            <button class="btn btn-purple" onclick="showTab('add',document.querySelector('.sb-item:nth-child(3)'))">+ Add Service</button>
+          </div>
+          <table class="services-table">
+            <thead>
+              <tr>
+                <th>Icon</th><th>Service</th><th>Price</th><th>Category</th><th>Stock</th><th>Status</th>
+              </tr>
+            </thead>
+            <tbody id="dashTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- ─── SERVICES MANAGEMENT TAB ─── -->
+      <div class="tab-panel" id="tab-services">
+        <div class="section-card">
+          <div class="section-card-head">
+            <div class="section-card-title">📦 Manage Services</div>
+            <button class="btn btn-green" onclick="saveAllEdits()">💾 Save All Changes</button>
+          </div>
+          <table class="services-table">
+            <thead>
+              <tr>
+                <th>Icon</th><th>Name</th><th>Price/mo</th><th>Label</th><th>Stock Qty</th><th>Available</th><th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="manageTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- ─── ADD NEW TAB ─── -->
+      <div class="tab-panel" id="tab-add">
+        <div class="section-card" style="max-width:600px">
+          <div class="section-card-head">
+            <div class="section-card-title">➕ Add New Service</div>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label>Service Name *</label>
+              <input class="form-input" id="newName" placeholder="e.g. Netflix"/>
+            </div>
+            <div class="form-group">
+              <label>Category</label>
+              <select class="form-select" id="newCat">
+                <option value="video">🎬 Video</option>
+                <option value="music">🎵 Music</option>
+                <option value="other">📦 Other</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label>Price (₹/month) *</label>
+              <input class="form-input" id="newPrice" type="number" placeholder="149"/>
+            </div>
+            <div class="form-group">
+              <label>Plan Label</label>
+              <input class="form-input" id="newLabel" placeholder="Shared Plan"/>
+            </div>
+          </div>
+
+          <div class="form-row one">
+            <div class="form-group">
+              <label>Description *</label>
+              <input class="form-input" id="newDesc" placeholder="4K Ultra HD · 4 screens · All content"/>
+            </div>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label>Stock Quantity</label>
+              <input class="form-input" id="newStock" type="number" placeholder="100"/>
+            </div>
+            <div class="form-group">
+              <label>Status</label>
+              <select class="form-select" id="newStatus">
+                <option value="1">✅ Available</option>
+                <option value="0">❌ Out of Stock</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="form-group" style="margin-bottom:16px">
+            <label>Choose Icon / Emoji</label>
+            <input class="form-input icon-preview" id="newIcon" value="🎬" placeholder="Paste emoji" style="font-size:1.6rem;text-align:center;width:70px"/>
+            <div class="icon-grid" id="iconGrid"></div>
+          </div>
+
+          <button class="btn btn-green" style="width:100%;padding:13px;font-size:.95rem" onclick="addService()">
+            ➕ Add Service to Website
+          </button>
+        </div>
+      </div>
+
+      <!-- ─── BUNDLES TAB ─── -->
+      <div class="tab-panel" id="tab-bundles">
+        <div class="section-card">
+          <div class="section-card-head">
+            <div class="section-card-title">💎 Manage Bundle Plans</div>
+            <button class="btn btn-green" onclick="saveBundles()">💾 Save Bundles</button>
+          </div>
+          <div id="bundlesEditor"></div>
+        </div>
+      </div>
+
+      <!-- ─── SETTINGS TAB ─── -->
+      <div class="tab-panel" id="tab-settings">
+
+        <!-- Site Settings -->
+        <div class="section-card" style="max-width:580px">
+          <div class="settings-label">🌐 Site Settings</div>
+          <div class="form-row">
+            <div class="form-group">
+              <label>Site Name</label>
+              <input class="form-input" id="setSiteName" placeholder="StreamDeals"/>
+            </div>
+            <div class="form-group">
+              <label>Tagline</label>
+              <input class="form-input" id="setTagline" placeholder="Premium OTT at Lowest Price"/>
+            </div>
+          </div>
+          <div class="form-row one">
+            <div class="form-group">
+              <label>WhatsApp Number (with country code)</label>
+              <input class="form-input" id="setWA" placeholder="919999999999"/>
+            </div>
+          </div>
+          <div class="form-row one">
+            <div class="form-group">
+              <label>Support Email</label>
+              <input class="form-input" id="setEmail" placeholder="support@streamdeals.in"/>
+            </div>
+          </div>
+          <div class="form-row one">
+            <div class="form-group">
+              <label>Hero Announcement Badge</label>
+              <input class="form-input" id="setHeroBadge" placeholder="5000+ Happy Customers India-Wide"/>
+            </div>
+          </div>
+          <button class="btn btn-purple" style="margin-top:8px" onclick="saveSettings()">💾 Save Site Settings</button>
+        </div>
+
+        <!-- Change Password -->
+        <div class="section-card" style="max-width:580px">
+          <div class="settings-label">🔐 Change Login Password</div>
+          <div class="form-row three">
+            <div class="form-group">
+              <label>New Username</label>
+              <input class="form-input" id="newUsername" placeholder="admin"/>
+            </div>
+            <div class="form-group">
+              <label>New Password</label>
+              <input class="form-input" type="password" id="newPw" placeholder="New password"/>
+            </div>
+            <div class="form-group">
+              <label>Confirm Password</label>
+              <input class="form-input" type="password" id="confirmPw" placeholder="Repeat password"/>
+            </div>
+          </div>
+          <button class="btn btn-gold" onclick="changePassword()">🔒 Update Password</button>
+        </div>
+
+        <!-- Danger Zone -->
+        <div class="section-card" style="max-width:580px;border-color:rgba(239,68,68,0.3)">
+          <div class="settings-label" style="color:var(--red)">⚠️ Danger Zone</div>
+          <p style="color:var(--muted);font-size:.88rem;margin-bottom:16px">Reset all services to default demo data. This cannot be undone!</p>
+          <button class="btn btn-red" onclick="resetAll()">🔄 Reset to Default Data</button>
+        </div>
+      </div>
+
+    </div><!-- /main -->
+  </div><!-- /admin-wrap -->
+</div><!-- /adminPage -->
+
+<!-- ADD SERVICE MODAL (edit mode) -->
+<div class="modal-overlay" id="editModal">
+  <div class="modal-box">
+    <button class="modal-close" onclick="closeEditModal()">✕</button>
+    <div class="modal-title">✏️ Edit Service</div>
+    <input type="hidden" id="editIdx"/>
+
+    <div class="form-row">
+      <div class="form-group">
+        <label>Service Name</label>
+        <input class="form-input" id="editName"/>
+      </div>
+      <div class="form-group">
+        <label>Category</label>
+        <select class="form-select" id="editCat">
+          <option value="video">🎬 Video</option>
+          <option value="music">🎵 Music</option>
+          <option value="other">📦 Other</option>
+        </select>
+      </div>
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label>Price (₹/month)</label>
+        <input class="form-input" id="editPrice" type="number"/>
+      </div>
+      <div class="form-group">
+        <label>Plan Label</label>
+        <input class="form-input" id="editLabel"/>
+      </div>
+    </div>
+    <div class="form-row one">
+      <div class="form-group">
+        <label>Description</label>
+        <input class="form-input" id="editDesc"/>
+      </div>
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label>Stock Quantity</label>
+        <input class="form-input" id="editStock" type="number"/>
+      </div>
+      <div class="form-group">
+        <label>Icon / Emoji</label>
+        <input class="form-input" id="editIcon" style="font-size:1.4rem;text-align:center"/>
+      </div>
+    </div>
+    <div class="form-row one">
+      <div class="form-group">
+        <label>Status</label>
+        <select class="form-select" id="editStatus">
+          <option value="1">✅ Available</option>
+          <option value="0">❌ Out of Stock</option>
+        </select>
+      </div>
+    </div>
+
+    <div style="display:flex;gap:12px;margin-top:8px">
+      <button class="btn btn-purple" style="flex:1;padding:12px" onclick="saveEditModal()">💾 Save Changes</button>
+      <button class="btn btn-outline" style="padding:12px 20px" onclick="closeEditModal()">Cancel</button>
+    </div>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<script>
+// ═══════════════════════════════════════
+//  DATA & STATE
+// ═══════════════════════════════════════
+const DEFAULT_SERVICES = [
+  {id:1,icon:'🎬',name:'Netflix',desc:'4K Ultra HD · 4 screens · All content · Hindi & English',price:149,label:'Shared Plan',cat:'video',stock:50,available:1},
+  {id:2,icon:'📦',name:'Amazon Prime',desc:'Prime Video + Free Delivery + Prime Music included',price:99,label:'Shared Plan',cat:'video',stock:40,available:1},
+  {id:3,icon:'▶️',name:'YouTube Premium',desc:'Ad-free YouTube · Background play · YouTube Music included',price:89,label:'Family Plan',cat:'video',stock:60,available:1},
+  {id:4,icon:'⭐',name:'Disney+ Hotstar',desc:'Disney, Marvel, Star Wars, Live Cricket & Sports',price:79,label:'Premium',cat:'video',stock:35,available:1},
+  {id:5,icon:'🎵',name:'Spotify Premium',desc:'Ad-free music · Offline downloads · Best quality audio',price:69,label:'Family Slot',cat:'music',stock:80,available:1},
+  {id:6,icon:'🕊️',name:'Zee5 Premium',desc:'Hindi serials, Bollywood movies, Originals & Live TV',price:59,label:'Shared',cat:'video',stock:25,available:1},
+  {id:7,icon:'🍿',name:'SonyLIV',desc:'WWE, EPL Football, Sony originals & Live TV',price:69,label:'Premium',cat:'video',stock:0,available:0},
+  {id:8,icon:'🧑‍💻',name:'Canva Pro',desc:'Premium templates, Brand Kit, Background remover & more',price:99,label:'Team Slot',cat:'other',stock:20,available:1},
+];
+
+const DEFAULT_BUNDLES = [
+  {id:1,name:'Starter',price:149,badge:'',features:['Netflix (Shared)','Spotify (Family Slot)','Instant Delivery','WhatsApp Support'],excluded:['Amazon Prime','YouTube Premium'],popular:false},
+  {id:2,name:'Mega Bundle',price:299,badge:'🔥 Most Popular',features:['Netflix (Shared 4K)','Amazon Prime','YouTube Premium','Spotify Premium','Disney+ Hotstar','Priority Support'],excluded:[],popular:true},
+  {id:3,name:'Ultimate',price:499,badge:'',features:['Netflix (Private 4K)','Amazon Prime','YouTube Premium','Spotify Premium','Disney+ Hotstar','Canva Pro + ZEE5'],excluded:[],popular:false},
+];
+
+const DEFAULT_SETTINGS = {
+  siteName:'StreamDeals',
+  tagline:'Premium OTT Subscriptions at Lowest Price',
+  wa:'919999999999',
+  email:'support@streamdeals.in',
+  heroBadge:'5000+ Happy Customers India-Wide',
+};
+
+const DEFAULT_CREDS = {user:'admin',pass:'admin123'};
+
+function getData(key,def){try{const v=localStorage.getItem(key);return v?JSON.parse(v):def;}catch{return def;}}
+function setData(key,val){localStorage.setItem(key,JSON.stringify(val));}
+
+let services, bundles, siteSettings, creds;
+
+function loadAll(){
+  services   = getData('sd_services', DEFAULT_SERVICES);
+  bundles    = getData('sd_bundles',  DEFAULT_BUNDLES);
+  siteSettings = getData('sd_settings', DEFAULT_SETTINGS);
+  creds      = getData('sd_creds',    DEFAULT_CREDS);
+}
+
+const ICONS = ['🎬','📦','▶️','⭐','🎵','🕊️','🍿','🧑‍💻','📺','🎮','📡','🎧','📱','🔥','💡','🌟','🎁','🏆','🎯','🎪','🎤','🎶','📰','🛡️','🔵','🟣','🟠','🟡'];
+
+// ═══════════════════════════════════════
+//  LOGIN
+// ═══════════════════════════════════════
+function doLogin(){
+  loadAll();
+  const u = document.getElementById('loginUser').value.trim();
+  const p = document.getElementById('loginPass').value;
+  if(u === creds.user && p === creds.pass){
+    document.getElementById('loginPage').style.display = 'none';
+    document.getElementById('adminPage').style.display  = 'block';
+    renderAll();
+  } else {
+    document.getElementById('loginErr').style.display = 'block';
+    document.getElementById('loginPass').value = '';
+  }
+}
+
+function doLogout(){
+  document.getElementById('adminPage').style.display  = 'none';
+  document.getElementById('loginPage').style.display  = 'flex';
+  document.getElementById('loginUser').value = '';
+  document.getElementById('loginPass').value = '';
+  document.getElementById('loginErr').style.display = 'none';
+}
+
+// ═══════════════════════════════════════
+//  TABS
+// ═══════════════════════════════════════
+const tabTitles = {
+  dashboard:'📊 Dashboard',
+  services:'📦 Manage Services',
+  add:'➕ Add New Service',
+  bundles:'💎 Bundle Plans',
+  settings:'⚙️ Settings',
+};
+function showTab(name, el){
+  document.querySelectorAll('.tab-panel').forEach(p=>p.classList.remove('show'));
+  document.querySelectorAll('.sb-item').forEach(i=>i.classList.remove('active'));
+  document.getElementById('tab-'+name).classList.add('show');
+  if(el) el.classList.add('active');
+  document.getElementById('tabTitle').textContent = tabTitles[name]||name;
+  if(name==='services') renderManageTable();
+  if(name==='dashboard') renderDashboard();
+  if(name==='bundles') renderBundlesEditor();
+  if(name==='settings') loadSettingsForm();
+}
+
+// ═══════════════════════════════════════
+//  RENDER ALL
+// ═══════════════════════════════════════
+function renderAll(){
+  renderDashboard();
+  renderIconGrid();
+  loadSettingsForm();
+}
+
+// ═══════════════════════════════════════
+//  DASHBOARD
+// ═══════════════════════════════════════
+function renderDashboard(){
+  const total = services.length;
+  const avail = services.filter(s=>s.available).length;
+  const oos   = services.filter(s=>!s.available).length;
+  const lowS  = services.filter(s=>s.stock>0&&s.stock<10).length;
+
+  document.getElementById('statsRow').innerHTML = `
+    <div class="stat-card purple"><div class="stat-num">${total}</div><div class="stat-label">Total Services</div></div>
+    <div class="stat-card green"><div class="stat-num">${avail}</div><div class="stat-label">Available</div></div>
+    <div class="stat-card red"><div class="stat-num">${oos}</div><div class="stat-label">Out of Stock</div></div>
+    <div class="stat-card gold"><div class="stat-num">${lowS}</div><div class="stat-label">Low Stock (&lt;10)</div></div>
+  `;
+
+  document.getElementById('dashTableBody').innerHTML = services.map(s=>`
+    <tr>
+      <td class="svc-icon">${s.icon}</td>
+      <td><b>${s.name}</b><br><span style="color:var(--muted);font-size:.78rem">${s.desc.substring(0,40)}…</span></td>
+      <td><b style="color:var(--accent2)">₹${s.price}/mo</b><br><span style="font-size:.75rem;color:var(--muted)">${s.label}</span></td>
+      <td><span class="badge badge-gold">${s.cat}</span></td>
+      <td>${s.stock} units</td>
+      <td>${s.available
+        ? '<span class="badge badge-green">✅ Available</span>'
+        : '<span class="badge badge-red">❌ Out of Stock</span>'}</td>
+    </tr>
+  `).join('');
+}
+
+// ═══════════════════════════════════════
+//  MANAGE TABLE
+// ═══════════════════════════════════════
+function renderManageTable(){
+  document.getElementById('manageTableBody').innerHTML = services.map((s,i)=>`
+    <tr id="row-${i}">
+      <td><span style="font-size:1.5rem;cursor:pointer" onclick="quickEditIcon(${i})" title="Click to change icon">${s.icon}</span></td>
+      <td><input class="inline-edit wide" value="${s.name}" id="mn-${i}" onchange="services[${i}].name=this.value"/></td>
+      <td>₹<input class="inline-edit" type="number" value="${s.price}" id="mp-${i}" onchange="services[${i}].price=Number(this.value)"/></td>
+      <td><input class="inline-edit wide" value="${s.label}" id="ml-${i}" onchange="services[${i}].label=this.value"/></td>
+      <td><input class="inline-edit" type="number" value="${s.stock}" id="ms-${i}" onchange="services[${i}].stock=Number(this.value)"/></td>
+      <td>
+        <label class="toggle">
+          <input type="checkbox" ${s.available?'checked':''} onchange="services[${i}].available=this.checked?1:0;updateRowStatus(${i})"/>
+          <span class="toggle-slider"></span>
+        </label>
+      </td>
+      <td>
+        <div class="table-actions">
+          <button class="btn btn-purple" style="font-size:.8rem;padding:7px 12px" onclick="openEditModal(${i})">✏️ Edit</button>
+          <button class="btn btn-red"    style="font-size:.8rem;padding:7px 12px" onclick="deleteService(${i})">🗑️</button>
+        </div>
+      </td>
+    </tr>
+  `).join('');
+}
+
+function updateRowStatus(i){}
+
+function saveAllEdits(){
+  setData('sd_services', services);
+  syncToMain();
+  toast('✅ All changes saved!','success');
+}
+
+function deleteService(i){
+  if(!confirm(`Delete "${services[i].name}"? This cannot be undone.`)) return;
+  services.splice(i,1);
+  setData('sd_services',services);
+  syncToMain();
+  renderManageTable();
+  renderDashboard();
+  toast('🗑️ Service deleted!','error');
+}
+
+// ═══════════════════════════════════════
+//  ICON GRID
+// ═══════════════════════════════════════
+function renderIconGrid(){
+  const grid = document.getElementById('iconGrid');
+  if(!grid) return;
+  grid.innerHTML = ICONS.map(ic=>`
+    <div class="icon-opt" onclick="selectIcon('${ic}')" title="${ic}">${ic}</div>
+  `).join('');
+}
+
+function selectIcon(ic){
+  document.getElementById('newIcon').value = ic;
+  document.querySelectorAll('#iconGrid .icon-opt').forEach(el=>{
+    el.classList.toggle('selected', el.textContent===ic);
+  });
+}
+
+function quickEditIcon(i){
+  const ic = prompt('Paste a new emoji icon:',services[i].icon);
+  if(ic){ services[i].icon = ic.trim(); renderManageTable(); }
+}
+
+// ═══════════════════════════════════════
+//  ADD SERVICE
+// ═══════════════════════════════════════
+function addService(){
+  const name  = document.getElementById('newName').value.trim();
+  const price = Number(document.getElementById('newPrice').value);
+  const desc  = document.getElementById('newDesc').value.trim();
+  if(!name||!price||!desc){ toast('⚠️ Fill in all required fields!','error'); return; }
+
+  const newSvc = {
+    id: Date.now(),
+    icon:  document.getElementById('newIcon').value  || '🎬',
+    name,
+    desc,
+    price,
+    label: document.getElementById('newLabel').value || 'Plan',
+    cat:   document.getElementById('newCat').value,
+    stock: Number(document.getElementById('newStock').value)||99,
+    available: Number(document.getElementById('newStatus').value),
+  };
+
+  services.push(newSvc);
+  setData('sd_services', services);
+  syncToMain();
+  toast(`✅ "${name}" added to website!`,'success');
+
+  // Reset form
+  ['newName','newPrice','newDesc','newLabel','newStock'].forEach(id=>document.getElementById(id).value='');
+  document.getElementById('newIcon').value='🎬';
+  document.getElementById('newStatus').value='1';
+  renderDashboard();
+}
+
+// ═══════════════════════════════════════
+//  EDIT MODAL
+// ═══════════════════════════════════════
+function openEditModal(i){
+  const s = services[i];
+  document.getElementById('editIdx').value   = i;
+  document.getElementById('editName').value  = s.name;
+  document.getElementById('editCat').value   = s.cat;
+  document.getElementById('editPrice').value = s.price;
+  document.getElementById('editLabel').value = s.label;
+  document.getElementById('editDesc').value  = s.desc;
+  document.getElementById('editStock').value = s.stock;
+  document.getElementById('editIcon').value  = s.icon;
+  document.getElementById('editStatus').value= s.available;
+  document.getElementById('editModal').classList.add('show');
+}
+
+function closeEditModal(){ document.getElementById('editModal').classList.remove('show'); }
+
+function saveEditModal(){
+  const i = Number(document.getElementById('editIdx').value);
+  services[i].name      = document.getElementById('editName').value;
+  services[i].cat       = document.getElementById('editCat').value;
+  services[i].price     = Number(document.getElementById('editPrice').value);
+  services[i].label     = document.getElementById('editLabel').value;
+  services[i].desc      = document.getElementById('editDesc').value;
+  services[i].stock     = Number(document.getElementById('editStock').value);
+  services[i].icon      = document.getElementById('editIcon').value;
+  services[i].available = Number(document.getElementById('editStatus').value);
+  setData('sd_services', services);
+  syncToMain();
+  closeEditModal();
+  renderManageTable();
+  renderDashboard();
+  toast('✅ Service updated!','success');
+}
+
+// ═══════════════════════════════════════
+//  BUNDLES EDITOR
+// ═══════════════════════════════════════
+function renderBundlesEditor(){
+  document.getElementById('bundlesEditor').innerHTML = bundles.map((b,i)=>`
+    <div style="background:var(--bg3);border:1px solid ${b.popular?'var(--accent)':'var(--border)'};border-radius:14px;padding:22px;margin-bottom:16px">
+      <div style="display:flex;align-items:center;gap:12px;margin-bottom:16px">
+        <span style="font-size:1.1rem;font-weight:700">${b.popular?'🔥':''} Bundle ${i+1}</span>
+        ${b.popular?'<span class="badge badge-gold">Most Popular</span>':''}
+      </div>
+      <div class="form-row three">
+        <div class="form-group">
+          <label>Bundle Name</label>
+          <input class="form-input" value="${b.name}" onchange="bundles[${i}].name=this.value"/>
+        </div>
+        <div class="form-group">
+          <label>Price (₹/month)</label>
+          <input class="form-input" type="number" value="${b.price}" onchange="bundles[${i}].price=Number(this.value)"/>
+        </div>
+        <div class="form-group">
+          <label>Badge Text (optional)</label>
+          <input class="form-input" value="${b.badge}" onchange="bundles[${i}].badge=this.value" placeholder="e.g. 🔥 Most Popular"/>
+        </div>
+      </div>
+      <div class="form-group">
+        <label>Features (one per line)</label>
+        <textarea class="form-input" rows="4" style="resize:vertical" onchange="bundles[${i}].features=this.value.split('\\n').filter(f=>f.trim())">${b.features.join('\n')}</textarea>
+      </div>
+    </div>
+  `).join('');
+}
+
+function saveBundles(){
+  setData('sd_bundles',bundles);
+  syncToMain();
+  toast('✅ Bundles saved!','success');
+}
+
+// ═══════════════════════════════════════
+//  SETTINGS
+// ═══════════════════════════════════════
+function loadSettingsForm(){
+  document.getElementById('setSiteName').value  = siteSettings.siteName  || '';
+  document.getElementById('setTagline').value   = siteSettings.tagline   || '';
+  document.getElementById('setWA').value        = siteSettings.wa        || '';
+  document.getElementById('setEmail').value     = siteSettings.email     || '';
+  document.getElementById('setHeroBadge').value = siteSettings.heroBadge || '';
+  document.getElementById('newUsername').value  = creds.user             || '';
+}
+
+function saveSettings(){
+  siteSettings.siteName  = document.getElementById('setSiteName').value;
+  siteSettings.tagline   = document.getElementById('setTagline').value;
+  siteSettings.wa        = document.getElementById('setWA').value;
+  siteSettings.email     = document.getElementById('setEmail').value;
+  siteSettings.heroBadge = document.getElementById('setHeroBadge').value;
+  setData('sd_settings', siteSettings);
+  syncToMain();
+  toast('✅ Settings saved!','success');
+}
+
+function changePassword(){
+  const u  = document.getElementById('newUsername').value.trim();
+  const p1 = document.getElementById('newPw').value;
+  const p2 = document.getElementById('confirmPw').value;
+  if(!u||!p1){ toast('⚠️ Username and password required!','error'); return; }
+  if(p1!==p2){ toast('❌ Passwords do not match!','error'); return; }
+  creds = {user:u,pass:p1};
+  setData('sd_creds',creds);
+  document.getElementById('newPw').value='';
+  document.getElementById('confirmPw').value='';
+  toast('🔒 Password changed successfully!','success');
+}
+
+function resetAll(){
+  if(!confirm('Are you sure? This will reset ALL services to default demo data!')) return;
+  setData('sd_services', DEFAULT_SERVICES);
+  setData('sd_bundles',  DEFAULT_BUNDLES);
+  setData('sd_settings', DEFAULT_SETTINGS);
+  services = [...DEFAULT_SERVICES];
+  bundles  = [...DEFAULT_BUNDLES];
+  siteSettings = {...DEFAULT_SETTINGS};
+  syncToMain();
+  renderAll();
+  toast('🔄 Reset to default data!','success');
+}
+
+// ═══════════════════════════════════════
+//  SYNC TO MAIN WEBSITE
+// ═══════════════════════════════════════
+function syncToMain(){
+  // All data is in localStorage — streamdeals.html reads from it
+  localStorage.setItem('sd_services',  JSON.stringify(services));
+  localStorage.setItem('sd_bundles',   JSON.stringify(bundles));
+  localStorage.setItem('sd_settings',  JSON.stringify(siteSettings));
+  localStorage.setItem('sd_lastSync',  new Date().toLocaleTimeString());
+}
+
+// ═══════════════════════════════════════
+//  TOAST
+// ═══════════════════════════════════════
+function toast(msg, type='success'){
+  const el = document.getElementById('toast');
+  el.textContent = msg;
+  el.className = `toast ${type} show`;
+  setTimeout(()=>el.classList.remove('show'),3000);
+}
+
+// ═══════════════════════════════════════
+//  KEYBOARD
+// ═══════════════════════════════════════
+document.addEventListener('keydown',e=>{
+  if(e.key==='Escape') closeEditModal();
+  if(e.key==='Enter' && document.getElementById('loginPage').style.display!=='none') doLogin();
+});
+
+// INIT
+loadAll();
+renderIconGrid();
+</script>
+</body>
+</html>

@@ -1,0 +1,1264 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>StreamDeals — Buy OTT Subscriptions</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg: #0a0a0f;
+      --bg2: #12121a;
+      --bg3: #1a1a26;
+      --accent: #7c3aed;
+      --accent2: #a855f7;
+      --gold: #f59e0b;
+      --text: #f1f1f1;
+      --muted: #9ca3af;
+      --card-border: rgba(124,58,237,0.3);
+    }
+
+    html { scroll-behavior: smooth; }
+
+    /* ═══ SCROLL ANIMATION BASE ═══ */
+    .reveal {
+      opacity: 0;
+      transform: translateY(48px);
+      transition: opacity 0.7s cubic-bezier(.22,1,.36,1), transform 0.7s cubic-bezier(.22,1,.36,1);
+    }
+    .reveal.reveal-left  { transform: translateX(-60px); }
+    .reveal.reveal-right { transform: translateX(60px); }
+    .reveal.reveal-scale { transform: scale(0.88); }
+    .reveal.reveal-fade  { transform: none; }
+    .reveal.visible {
+      opacity: 1 !important;
+      transform: none !important;
+    }
+
+    /* stagger children */
+    .stagger-children > * {
+      opacity: 0;
+      transform: translateY(36px);
+      transition: opacity 0.6s cubic-bezier(.22,1,.36,1), transform 0.6s cubic-bezier(.22,1,.36,1);
+    }
+    .stagger-children.visible > *:nth-child(1)  { transition-delay: 0.05s; }
+    .stagger-children.visible > *:nth-child(2)  { transition-delay: 0.12s; }
+    .stagger-children.visible > *:nth-child(3)  { transition-delay: 0.19s; }
+    .stagger-children.visible > *:nth-child(4)  { transition-delay: 0.26s; }
+    .stagger-children.visible > *:nth-child(5)  { transition-delay: 0.33s; }
+    .stagger-children.visible > *:nth-child(6)  { transition-delay: 0.40s; }
+    .stagger-children.visible > *:nth-child(7)  { transition-delay: 0.47s; }
+    .stagger-children.visible > *:nth-child(8)  { transition-delay: 0.54s; }
+    .stagger-children.visible > * {
+      opacity: 1;
+      transform: none;
+    }
+
+    /* trust bar items */
+    .trust-item {
+      opacity: 0;
+      transform: translateY(20px);
+      transition: opacity 0.5s ease, transform 0.5s ease;
+    }
+    .trust-bar.visible .trust-item:nth-child(1) { opacity:1;transform:none;transition-delay:0.0s; }
+    .trust-bar.visible .trust-item:nth-child(2) { opacity:1;transform:none;transition-delay:0.1s; }
+    .trust-bar.visible .trust-item:nth-child(3) { opacity:1;transform:none;transition-delay:0.2s; }
+    .trust-bar.visible .trust-item:nth-child(4) { opacity:1;transform:none;transition-delay:0.3s; }
+    .trust-bar.visible .trust-item:nth-child(5) { opacity:1;transform:none;transition-delay:0.4s; }
+
+    /* step numbers pop */
+    .step-num {
+      transition: transform 0.4s cubic-bezier(.34,1.56,.64,1), box-shadow 0.4s;
+    }
+    .step:hover .step-num {
+      transform: scale(1.18) rotate(-5deg);
+      box-shadow: 0 8px 28px rgba(124,58,237,0.5);
+    }
+
+    /* navbar scroll shrink */
+    nav.scrolled {
+      padding: 10px 5%;
+      box-shadow: 0 4px 32px rgba(0,0,0,0.4);
+    }
+    nav { transition: padding 0.3s, box-shadow 0.3s; }
+
+    /* hero parallax target */
+    .hero-content { transition: transform 0.1s linear; }
+
+    /* ═══ 50/50 SPLIT-SCREEN COUNTER-SLIDING SHOWCASE ═══ */
+    .split-showcase-wrap {
+      padding: 60px 5%;
+      background: var(--bg);
+    }
+    .split-showcase {
+      position: relative;
+      width: 100%;
+      height: 520px;
+      border-radius: 22px;
+      overflow: hidden;
+      display: flex;
+      border: 1px solid rgba(255,255,255,0.1);
+      box-shadow: 0 24px 64px rgba(0,0,0,0.6);
+      user-select: none;
+    }
+    .split-col {
+      width: 50%;
+      height: 100%;
+      position: relative;
+      overflow: hidden;
+    }
+    .split-slide {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      transition: transform 0.72s cubic-bezier(0.77, 0, 0.175, 1);
+      will-change: transform;
+    }
+    .split-bg {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 9rem;
+      opacity: 0.22;
+      filter: blur(1px);
+    }
+    .split-overlay {
+      position: absolute;
+      top: 0;
+      height: 100%;
+      width: 200%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 24px;
+      pointer-events: none;
+    }
+    .split-col-left .split-overlay  { left: 0; }
+    .split-col-right .split-overlay { left: -100%; }
+
+    .split-sub {
+      font-size: 0.75rem;
+      font-weight: 700;
+      letter-spacing: 3px;
+      text-transform: uppercase;
+      color: rgba(255,255,255,0.85);
+      line-height: 1.7;
+      margin-bottom: 14px;
+    }
+    .split-title {
+      font-size: clamp(2.4rem, 6.5vw, 5.2rem);
+      font-weight: 900;
+      letter-spacing: -2px;
+      text-transform: uppercase;
+      line-height: 0.95;
+      margin-bottom: 20px;
+    }
+    .split-cta {
+      font-size: 0.78rem;
+      font-weight: 700;
+      letter-spacing: 2.5px;
+      text-transform: uppercase;
+      color: #fff;
+      border-bottom: 1px solid rgba(255,255,255,0.5);
+      padding-bottom: 4px;
+      pointer-events: auto;
+      cursor: pointer;
+      transition: opacity 0.2s;
+    }
+    .split-cta:hover { opacity: 0.75; }
+
+    .split-seam {
+      position: absolute;
+      top: 0; bottom: 0; left: 50%;
+      width: 1px;
+      background: rgba(255,255,255,0.12);
+      z-index: 10;
+      pointer-events: none;
+    }
+    .split-controls {
+      position: absolute;
+      bottom: 20px; left: 50%; transform: translateX(-50%);
+      z-index: 20;
+      display: flex; align-items: center; gap: 12px;
+      background: rgba(10,10,15,0.65);
+      backdrop-filter: blur(8px);
+      padding: 8px 16px;
+      border-radius: 999px;
+      border: 1px solid rgba(255,255,255,0.12);
+    }
+    .split-arrow {
+      background: none; border: none; color: #fff;
+      font-size: 1rem; cursor: pointer; padding: 2px 6px;
+      opacity: 0.8; transition: opacity 0.2s;
+    }
+    .split-arrow:hover { opacity: 1; }
+    .split-dots { display: flex; gap: 6px; }
+    .split-dot {
+      width: 8px; height: 8px; border-radius: 50%;
+      background: rgba(255,255,255,0.3); cursor: pointer;
+      transition: all 0.3s;
+    }
+    .split-dot.active { background: #fff; width: 20px; border-radius: 999px; }
+
+    @media(max-width:640px) {
+      .split-showcase { height: 380px; }
+      .split-sub { font-size: 0.62rem; letter-spacing: 2px; }
+    }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      overflow-x: hidden;
+    }
+
+    /* ─── NAVBAR ─── */
+    nav {
+      position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 16px 5%;
+      background: rgba(10,10,15,0.85);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid rgba(255,255,255,0.06);
+    }
+    .logo { font-size: 1.5rem; font-weight: 800; letter-spacing: -0.5px; }
+    .logo span { color: var(--accent2); }
+    .nav-links { display: flex; gap: 28px; list-style: none; }
+    .nav-links a { color: var(--muted); text-decoration: none; font-size: .9rem; transition: color .2s; }
+    .nav-links a:hover { color: #fff; }
+    .nav-btn {
+      background: var(--accent); color: #fff; border: none; padding: 10px 22px;
+      border-radius: 8px; font-weight: 600; cursor: pointer; font-size: .9rem;
+      transition: background .2s, transform .15s;
+    }
+    .nav-btn:hover { background: var(--accent2); transform: translateY(-1px); }
+
+    /* ─── HERO ─── */
+    .hero {
+      min-height: 100vh;
+      display: flex; align-items: center; justify-content: center; flex-direction: column;
+      text-align: center;
+      padding: 120px 5% 80px;
+      background: radial-gradient(ellipse 80% 60% at 50% 0%, rgba(124,58,237,0.18) 0%, transparent 70%);
+      position: relative;
+    }
+    .badge {
+      display: inline-flex; align-items: center; gap: 6px;
+      background: rgba(124,58,237,0.15); border: 1px solid rgba(124,58,237,0.4);
+      color: var(--accent2); padding: 6px 14px; border-radius: 999px;
+      font-size: .8rem; font-weight: 600; margin-bottom: 24px;
+    }
+    .badge .dot { width: 7px; height: 7px; border-radius: 50%; background: #22c55e; animation: pulse 1.5s infinite; }
+    @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:.4} }
+
+    .hero h1 {
+      font-size: clamp(2.2rem, 6vw, 4rem);
+      font-weight: 900; line-height: 1.1; letter-spacing: -1px;
+      max-width: 820px;
+    }
+    .hero h1 span { background: linear-gradient(135deg, var(--accent2), #ec4899); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+    .hero p {
+      margin: 20px auto 0; max-width: 560px;
+      color: var(--muted); font-size: 1.05rem; line-height: 1.7;
+    }
+    .hero-btns { display: flex; gap: 14px; margin-top: 36px; flex-wrap: wrap; justify-content: center; }
+    .btn-primary {
+      background: linear-gradient(135deg, var(--accent), var(--accent2));
+      color: #fff; padding: 14px 32px; border-radius: 10px;
+      font-weight: 700; font-size: 1rem; border: none; cursor: pointer;
+      transition: transform .15s, box-shadow .2s;
+      box-shadow: 0 4px 24px rgba(124,58,237,0.4);
+    }
+    .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 8px 32px rgba(124,58,237,0.6); }
+    .btn-outline {
+      background: transparent; color: #fff; padding: 14px 32px; border-radius: 10px;
+      font-weight: 600; font-size: 1rem; border: 1px solid rgba(255,255,255,0.2); cursor: pointer;
+      transition: border-color .2s, background .2s; text-decoration: none;
+      display: flex; align-items: center; gap: 8px;
+    }
+    .btn-outline:hover { border-color: var(--accent2); background: rgba(124,58,237,0.1); }
+
+    .float-logos {
+      display: flex; gap: 20px; flex-wrap: wrap; justify-content: center; margin-top: 60px;
+    }
+    .float-logo {
+      background: var(--bg2); border: 1px solid rgba(255,255,255,0.08);
+      border-radius: 14px; padding: 12px 22px;
+      display: flex; align-items: center; gap: 10px;
+      font-weight: 700; font-size: .95rem;
+      animation: floatUp 3s ease-in-out infinite;
+    }
+    .float-logo:nth-child(2){animation-delay:.4s} .float-logo:nth-child(3){animation-delay:.8s}
+    .float-logo:nth-child(4){animation-delay:1.2s} .float-logo:nth-child(5){animation-delay:1.6s}
+    .float-logo:nth-child(6){animation-delay:2s}
+    @keyframes floatUp { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-6px)} }
+
+    /* ─── SECTION SHARED ─── */
+    section { padding: 90px 5%; }
+    .section-label { color: var(--accent2); font-size: .8rem; font-weight: 700; letter-spacing: 2px; text-transform: uppercase; margin-bottom: 10px; }
+    .section-title { font-size: clamp(1.6rem, 4vw, 2.4rem); font-weight: 800; letter-spacing: -.5px; margin-bottom: 14px; }
+    .section-sub { color: var(--muted); font-size: 1rem; max-width: 500px; line-height: 1.6; }
+    .section-header { margin-bottom: 52px; }
+
+    /* ─── SERVICES ─── */
+    #services { background: var(--bg2); }
+    .tabs { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 32px; }
+    .tab {
+      padding: 8px 20px; border-radius: 999px; border: 1px solid rgba(255,255,255,0.1);
+      background: transparent; color: var(--muted); font-size: .88rem; font-weight: 500; cursor: pointer;
+      transition: all .2s;
+    }
+    .tab.active, .tab:hover { background: var(--accent); border-color: var(--accent); color: #fff; }
+    .services-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 20px; }
+    .service-card {
+      background: var(--bg3); border: 1px solid var(--card-border);
+      border-radius: 16px; padding: 28px 22px;
+      display: flex; flex-direction: column; gap: 12px;
+      transition: transform .2s, box-shadow .2s, border-color .2s;
+      cursor: pointer; position: relative; overflow: hidden;
+    }
+    .service-card::before {
+      content:''; position:absolute; inset:0;
+      background: linear-gradient(135deg, rgba(124,58,237,0.08), transparent);
+      opacity:0; transition: opacity .3s;
+    }
+    .service-card:hover { transform: translateY(-4px); box-shadow: 0 12px 40px rgba(124,58,237,0.2); border-color: var(--accent); }
+    .service-card:hover::before { opacity:1; }
+    .service-icon { font-size: 2.4rem; }
+    .service-name { font-weight: 700; font-size: 1.05rem; }
+    .service-desc { color: var(--muted); font-size: .84rem; line-height: 1.5; }
+    .service-price {
+      margin-top: auto; padding-top: 14px; border-top: 1px solid rgba(255,255,255,0.07);
+      display: flex; align-items: center; justify-content: space-between;
+    }
+    .price { font-weight: 800; font-size: 1.1rem; color: var(--accent2); }
+    .buy-btn {
+      background: var(--accent); color: #fff; border: none; padding: 7px 16px;
+      border-radius: 7px; font-weight: 600; font-size: .8rem; cursor: pointer;
+      transition: background .2s;
+    }
+    .buy-btn:hover { background: var(--accent2); }
+
+    /* ─── PRICING ─── */
+    #pricing { background: var(--bg); }
+    .pricing-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 24px; }
+    .pricing-card {
+      background: var(--bg2); border: 1px solid rgba(255,255,255,0.08);
+      border-radius: 20px; padding: 36px 28px;
+      display: flex; flex-direction: column; gap: 20px;
+      transition: transform .2s;
+    }
+    .pricing-card.popular {
+      border-color: var(--accent); position: relative;
+      background: linear-gradient(145deg, rgba(124,58,237,0.12), var(--bg2));
+      transform: scale(1.03);
+    }
+    .pricing-card:hover { transform: translateY(-4px); }
+    .pricing-card.popular:hover { transform: scale(1.03) translateY(-4px); }
+    .popular-badge {
+      position: absolute; top: -13px; left: 50%; transform: translateX(-50%);
+      background: linear-gradient(135deg, var(--accent), var(--accent2));
+      color: #fff; font-size: .75rem; font-weight: 700; padding: 5px 16px;
+      border-radius: 999px; white-space: nowrap;
+    }
+    .plan-name { font-size: 1rem; font-weight: 600; color: var(--muted); }
+    .plan-price { font-size: 2.4rem; font-weight: 900; }
+    .plan-price span { font-size: 1rem; font-weight: 500; color: var(--muted); }
+    .plan-features { list-style: none; display: flex; flex-direction: column; gap: 12px; }
+    .plan-features li { display: flex; align-items: center; gap: 10px; font-size: .9rem; color: var(--muted); }
+    .plan-features li .check { color: #22c55e; }
+    .plan-features li.off { text-decoration: line-through; opacity: .4; }
+    .plan-btn {
+      margin-top: auto; padding: 13px; border-radius: 10px; font-weight: 700; font-size: .95rem; cursor: pointer;
+      border: none; transition: all .2s;
+    }
+    .plan-btn.outline { background: transparent; border: 1px solid rgba(255,255,255,0.15); color: #fff; }
+    .plan-btn.outline:hover { border-color: var(--accent2); background: rgba(124,58,237,0.1); }
+    .plan-btn.filled { background: linear-gradient(135deg, var(--accent), var(--accent2)); color: #fff; box-shadow: 0 4px 20px rgba(124,58,237,0.4); }
+    .plan-btn.filled:hover { box-shadow: 0 8px 30px rgba(124,58,237,0.6); transform: translateY(-1px); }
+
+    /* ─── HOW IT WORKS ─── */
+    #how { background: var(--bg2); }
+    .steps { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 32px; }
+    .step { text-align: center; display: flex; flex-direction: column; align-items: center; gap: 14px; }
+    .step-num {
+      width: 56px; height: 56px; border-radius: 50%;
+      background: linear-gradient(135deg, var(--accent), var(--accent2));
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1.3rem; font-weight: 800;
+    }
+    .step-title { font-weight: 700; font-size: 1rem; }
+    .step-desc { color: var(--muted); font-size: .88rem; line-height: 1.6; }
+
+    /* ─── TRUST BAR ─── */
+    .trust-bar {
+      background: var(--bg3); border-top: 1px solid rgba(255,255,255,0.05); border-bottom: 1px solid rgba(255,255,255,0.05);
+      padding: 28px 5%;
+      display: flex; align-items: center; justify-content: space-around; flex-wrap: wrap; gap: 20px;
+    }
+    .trust-item { display: flex; align-items: center; gap: 10px; font-size: .95rem; color: var(--muted); }
+    .trust-item span { font-size: 1.5rem; }
+    .trust-item b { color: #fff; }
+
+    /* ─── REVIEWS ─── */
+    #reviews { background: var(--bg); }
+    .reviews-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 20px; }
+    .review-card {
+      background: var(--bg2); border: 1px solid rgba(255,255,255,0.07);
+      border-radius: 16px; padding: 24px;
+    }
+    .stars { color: var(--gold); letter-spacing: 2px; margin-bottom: 10px; }
+    .review-text { color: var(--muted); font-size: .9rem; line-height: 1.65; margin-bottom: 16px; }
+    .reviewer { display: flex; align-items: center; gap: 10px; }
+    .avatar { width: 36px; height: 36px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: .9rem; color: #fff; }
+    .reviewer-name { font-weight: 600; font-size: .9rem; }
+    .reviewer-loc { font-size: .78rem; color: var(--muted); }
+
+    /* ─── FAQ ─── */
+    #faq { background: var(--bg2); }
+    .faq-list { display: flex; flex-direction: column; gap: 12px; max-width: 700px; }
+    .faq-item { background: var(--bg3); border: 1px solid rgba(255,255,255,0.07); border-radius: 12px; overflow: hidden; }
+    .faq-q { padding: 18px 22px; display: flex; justify-content: space-between; align-items: center; cursor: pointer; font-weight: 600; font-size: .95rem; }
+    .faq-q .arrow { transition: transform .3s; color: var(--accent2); }
+    .faq-item.open .faq-q .arrow { transform: rotate(180deg); }
+    .faq-a { max-height: 0; overflow: hidden; transition: max-height .35s ease, padding .3s; color: var(--muted); font-size: .9rem; line-height: 1.65; }
+    .faq-item.open .faq-a { max-height: 200px; padding: 0 22px 18px; }
+
+    /* ─── WHATSAPP FLOAT ─── */
+    .wa-float {
+      position: fixed; bottom: 28px; right: 28px; z-index: 999;
+      background: #25d366; color: #fff; border-radius: 50%;
+      width: 56px; height: 56px; display: flex; align-items: center; justify-content: center;
+      font-size: 1.6rem; box-shadow: 0 4px 20px rgba(37,211,102,0.5);
+      text-decoration: none; transition: transform .2s;
+      animation: waPulse 2s infinite;
+    }
+    .wa-float:hover { transform: scale(1.12); }
+    @keyframes waPulse { 0%,100%{box-shadow:0 4px 20px rgba(37,211,102,0.5)} 50%{box-shadow:0 4px 32px rgba(37,211,102,0.9)} }
+
+    /* ─── FOOTER ─── */
+    footer { background: var(--bg); border-top: 1px solid rgba(255,255,255,0.06); padding: 50px 5% 30px; }
+    .footer-top { display: flex; flex-wrap: wrap; gap: 40px; justify-content: space-between; margin-bottom: 36px; }
+    .footer-brand { max-width: 280px; }
+    .footer-brand p { color: var(--muted); font-size: .88rem; line-height: 1.6; margin-top: 10px; }
+    .footer-links h4 { font-size: .9rem; font-weight: 700; margin-bottom: 14px; }
+    .footer-links ul { list-style: none; display: flex; flex-direction: column; gap: 8px; }
+    .footer-links a { color: var(--muted); text-decoration: none; font-size: .88rem; transition: color .2s; }
+    .footer-links a:hover { color: var(--accent2); }
+    .footer-bottom { border-top: 1px solid rgba(255,255,255,0.05); padding-top: 24px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; color: var(--muted); font-size: .82rem; }
+
+    /* ─── MODAL ─── */
+    .modal-overlay {
+      position: fixed; inset: 0; background: rgba(0,0,0,0.75); z-index: 200;
+      display: flex; align-items: center; justify-content: center;
+      opacity: 0; pointer-events: none; transition: opacity .25s;
+    }
+    .modal-overlay.show { opacity: 1; pointer-events: all; }
+    .modal {
+      background: var(--bg2); border: 1px solid var(--card-border); border-radius: 20px;
+      padding: 36px; width: 100%; max-width: 440px; margin: 16px;
+      transform: scale(.96); transition: transform .25s; position: relative;
+    }
+    .modal-overlay.show .modal { transform: scale(1); }
+    .modal h2 { font-size: 1.4rem; font-weight: 800; margin-bottom: 6px; }
+    .modal p { color: var(--muted); font-size: .9rem; margin-bottom: 24px; }
+    .form-group { margin-bottom: 16px; }
+    .form-group label { display: block; font-size: .85rem; font-weight: 600; margin-bottom: 6px; }
+    .form-group input, .form-group select {
+      width: 100%; background: var(--bg3); border: 1px solid rgba(255,255,255,0.1);
+      border-radius: 9px; padding: 11px 14px; color: #fff; font-size: .9rem; outline: none;
+      transition: border-color .2s;
+    }
+    .form-group input:focus, .form-group select:focus { border-color: var(--accent2); }
+    .modal-close { position: absolute; top: 16px; right: 20px; background: none; border: none; color: var(--muted); font-size: 1.4rem; cursor: pointer; }
+
+    @media(max-width:640px) {
+      .nav-links { display: none; }
+      .hero h1 { font-size: 2rem; }
+      .pricing-card.popular { transform: scale(1); }
+    }
+  </style>
+</head>
+<body>
+
+<!-- NAVBAR -->
+<nav>
+  <div class="logo">Stream<span>Deals</span></div>
+  <ul class="nav-links">
+    <li><a href="#services">Services</a></li>
+    <li><a href="#pricing">Pricing</a></li>
+    <li><a href="#how">How it Works</a></li>
+    <li><a href="#reviews">Reviews</a></li>
+    <li><a href="#faq">FAQ</a></li>
+  </ul>
+  <button class="nav-btn" onclick="openModal()">Order Now</button>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="badge"><span class="dot"></span> 5000+ Happy Customers India-Wide</div>
+  <h1>Premium OTT Subscriptions <span>at Lowest Price</span></h1>
+  <p>Netflix, Amazon Prime, YouTube Premium, Disney+, Spotify & more — shared & private plans at unbeatable prices. Instant delivery! 🚀</p>
+  <div class="hero-btns">
+    <button class="btn-primary" onclick="document.getElementById('services').scrollIntoView({behavior:'smooth'})">Browse Plans</button>
+    <a href="https://wa.me/919999999999" class="btn-outline">💬 WhatsApp Us</a>
+  </div>
+  <div class="float-logos">
+    <div class="float-logo">🎬 Netflix</div>
+    <div class="float-logo">📦 Amazon Prime</div>
+    <div class="float-logo">▶️ YouTube</div>
+    <div class="float-logo">⭐ Disney+</div>
+    <div class="float-logo">🎵 Spotify</div>
+    <div class="float-logo">📺 Hotstar</div>
+  </div>
+</section>
+
+<!-- TRUST BAR -->
+<div class="trust-bar" id="trustBar">
+  <div class="trust-item"><span>⚡</span><div><b>Instant Delivery</b><br>Within 5 minutes</div></div>
+  <div class="trust-item"><span>🔒</span><div><b>100% Safe</b><br>Legit accounts</div></div>
+  <div class="trust-item"><span>🤝</span><div><b>24/7 Support</b><br>WhatsApp & chat</div></div>
+  <div class="trust-item"><span>💰</span><div><b>Lowest Price</b><br>Guaranteed</div></div>
+  <div class="trust-item"><span>🔄</span><div><b>Easy Replacement</b><br>If any issue</div></div>
+</div>
+
+<!-- 50/50 SPLIT-SCREEN COUNTER-SLIDING SHOWCASE -->
+<section class="split-showcase-wrap" id="showcase">
+  <div class="section-header reveal" style="margin-bottom:28px">
+    <div class="section-label">Featured Spotlight</div>
+    <div class="section-title">Top Streaming Picks</div>
+  </div>
+  <div class="split-showcase" id="splitShowcase">
+    <div class="split-col split-col-left" id="splitLeft"></div>
+    <div class="split-col split-col-right" id="splitRight"></div>
+    <div class="split-seam"></div>
+    <div class="split-controls">
+      <button class="split-arrow" onclick="prevSplitSlide()" title="Previous">▲</button>
+      <div class="split-dots" id="splitDots"></div>
+      <button class="split-arrow" onclick="nextSplitSlide()" title="Next">▼</button>
+    </div>
+  </div>
+</section>
+
+<!-- SERVICES SECTION -->
+<section id="services">
+  <div class="section-header reveal">
+    <div class="section-label">Our Services</div>
+    <div class="section-title">Choose Your Platform</div>
+    <div class="section-sub">We offer shared & private plans for all major streaming platforms at the best prices in India.</div>
+  </div>
+  <div class="tabs">
+    <button class="tab active" onclick="filterTab(this,'all')">All</button>
+    <button class="tab" onclick="filterTab(this,'video')">🎬 Video</button>
+    <button class="tab" onclick="filterTab(this,'music')">🎵 Music</button>
+    <button class="tab" onclick="filterTab(this,'other')">📦 Other</button>
+  </div>
+  <div class="services-grid stagger-children" id="servicesGrid">
+    <div class="service-card" data-cat="video">
+      <div class="service-icon">🎬</div>
+      <div class="service-name">Netflix</div>
+      <div class="service-desc">4K Ultra HD · 4 screens · All content · Hindi & English</div>
+      <div class="service-price">
+        <div><div class="price">₹149<span style="font-size:.7rem;font-weight:500;color:var(--muted)">/mo</span></div><div style="font-size:.75rem;color:var(--muted)">Shared Plan</div></div>
+        <button class="buy-btn" onclick="openModal('Netflix')">Buy Now</button>
+      </div>
+    </div>
+    <div class="service-card" data-cat="video">
+      <div class="service-icon">📦</div>
+      <div class="service-name">Amazon Prime</div>
+      <div class="service-desc">Prime Video + Free Delivery + Prime Music included</div>
+      <div class="service-price">
+        <div><div class="price">₹99<span style="font-size:.7rem;font-weight:500;color:var(--muted)">/mo</span></div><div style="font-size:.75rem;color:var(--muted)">Shared Plan</div></div>
+        <button class="buy-btn" onclick="openModal('Amazon Prime')">Buy Now</button>
+      </div>
+    </div>
+    <div class="service-card" data-cat="video">
+      <div class="service-icon">▶️</div>
+      <div class="service-name">YouTube Premium</div>
+      <div class="service-desc">Ad-free YouTube · Background play · YouTube Music included</div>
+      <div class="service-price">
+        <div><div class="price">₹89<span style="font-size:.7rem;font-weight:500;color:var(--muted)">/mo</span></div><div style="font-size:.75rem;color:var(--muted)">Family Plan</div></div>
+        <button class="buy-btn" onclick="openModal('YouTube Premium')">Buy Now</button>
+      </div>
+    </div>
+    <div class="service-card" data-cat="video">
+      <div class="service-icon">⭐</div>
+      <div class="service-name">Disney+ Hotstar</div>
+      <div class="service-desc">Disney, Marvel, Star Wars, Live Cricket & Sports</div>
+      <div class="service-price">
+        <div><div class="price">₹79<span style="font-size:.7rem;font-weight:500;color:var(--muted)">/mo</span></div><div style="font-size:.75rem;color:var(--muted)">Premium</div></div>
+        <button class="buy-btn" onclick="openModal('Disney+ Hotstar')">Buy Now</button>
+      </div>
+    </div>
+    <div class="service-card" data-cat="music">
+      <div class="service-icon">🎵</div>
+      <div class="service-name">Spotify Premium</div>
+      <div class="service-desc">Ad-free music · Offline downloads · Best quality audio</div>
+      <div class="service-price">
+        <div><div class="price">₹69<span style="font-size:.7rem;font-weight:500;color:var(--muted)">/mo</span></div><div style="font-size:.75rem;color:var(--muted)">Family Slot</div></div>
+        <button class="buy-btn" onclick="openModal('Spotify Premium')">Buy Now</button>
+      </div>
+    </div>
+    <div class="service-card" data-cat="video">
+      <div class="service-icon">🕊️</div>
+      <div class="service-name">Zee5 Premium</div>
+      <div class="service-desc">Hindi serials, Bollywood movies, Originals & Live TV</div>
+      <div class="service-price">
+        <div><div class="price">₹59<span style="font-size:.7rem;font-weight:500;color:var(--muted)">/mo</span></div><div style="font-size:.75rem;color:var(--muted)">Shared</div></div>
+        <button class="buy-btn" onclick="openModal('Zee5 Premium')">Buy Now</button>
+      </div>
+    </div>
+    <div class="service-card" data-cat="video">
+      <div class="service-icon">🍿</div>
+      <div class="service-name">SonyLIV</div>
+      <div class="service-desc">WWE, EPL Football, Sony originals & Live TV</div>
+      <div class="service-price">
+        <div><div class="price">₹69<span style="font-size:.7rem;font-weight:500;color:var(--muted)">/mo</span></div><div style="font-size:.75rem;color:var(--muted)">Premium</div></div>
+        <button class="buy-btn" onclick="openModal('SonyLIV')">Buy Now</button>
+      </div>
+    </div>
+    <div class="service-card" data-cat="other">
+      <div class="service-icon">🧑‍💻</div>
+      <div class="service-name">Canva Pro</div>
+      <div class="service-desc">Premium templates, Brand Kit, Background remover & more</div>
+      <div class="service-price">
+        <div><div class="price">₹99<span style="font-size:.7rem;font-weight:500;color:var(--muted)">/mo</span></div><div style="font-size:.75rem;color:var(--muted)">Team Slot</div></div>
+        <button class="buy-btn" onclick="openModal('Canva Pro')">Buy Now</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- PRICING SECTION -->
+<section id="pricing">
+  <div class="section-header reveal">
+    <div class="section-label">Pricing Plans</div>
+    <div class="section-title">Bundle & Save More</div>
+    <div class="section-sub">Get multiple services together at a discounted combo price.</div>
+  </div>
+  <div class="pricing-grid stagger-children">
+    <div class="pricing-card">
+      <div class="plan-name">Starter</div>
+      <div class="plan-price">₹149 <span>/month</span></div>
+      <ul class="plan-features">
+        <li><span class="check">✔</span> Netflix (Shared)</li>
+        <li><span class="check">✔</span> Spotify (Family Slot)</li>
+        <li><span class="check">✔</span> Instant Delivery</li>
+        <li><span class="check">✔</span> WhatsApp Support</li>
+        <li class="off"><span>✖</span> Amazon Prime</li>
+        <li class="off"><span>✖</span> YouTube Premium</li>
+      </ul>
+      <button class="plan-btn outline" onclick="openModal('Starter Bundle')">Get Started</button>
+    </div>
+    <div class="pricing-card popular">
+      <div class="popular-badge">🔥 Most Popular</div>
+      <div class="plan-name">Mega Bundle</div>
+      <div class="plan-price">₹299 <span>/month</span></div>
+      <ul class="plan-features">
+        <li><span class="check">✔</span> Netflix (Shared 4K)</li>
+        <li><span class="check">✔</span> Amazon Prime</li>
+        <li><span class="check">✔</span> YouTube Premium</li>
+        <li><span class="check">✔</span> Spotify Premium</li>
+        <li><span class="check">✔</span> Disney+ Hotstar</li>
+        <li><span class="check">✔</span> Priority Support</li>
+      </ul>
+      <button class="plan-btn filled" onclick="openModal('Mega Bundle')">Buy Mega Bundle</button>
+    </div>
+    <div class="pricing-card">
+      <div class="plan-name">Ultimate</div>
+      <div class="plan-price">₹499 <span>/month</span></div>
+      <ul class="plan-features">
+        <li><span class="check">✔</span> Netflix (Private 4K)</li>
+        <li><span class="check">✔</span> Amazon Prime</li>
+        <li><span class="check">✔</span> YouTube Premium</li>
+        <li><span class="check">✔</span> Spotify Premium</li>
+        <li><span class="check">✔</span> Disney+ Hotstar</li>
+        <li><span class="check">✔</span> Canva Pro + ZEE5</li>
+      </ul>
+      <button class="plan-btn outline" onclick="openModal('Ultimate Bundle')">Get Ultimate</button>
+    </div>
+  </div>
+</section>
+
+<!-- HOW IT WORKS -->
+<section id="how">
+  <div class="section-header reveal">
+    <div class="section-label">Process</div>
+    <div class="section-title">How It Works</div>
+    <div class="section-sub">Get your subscription in just 4 simple steps — takes less than 5 minutes!</div>
+  </div>
+  <div class="steps stagger-children">
+    <div class="step">
+      <div class="step-num">1</div>
+      <div class="step-title">Choose a Plan</div>
+      <div class="step-desc">Browse our services and pick the subscription that fits your needs.</div>
+    </div>
+    <div class="step">
+      <div class="step-num">2</div>
+      <div class="step-title">Place Order</div>
+      <div class="step-desc">Fill the order form or message us on WhatsApp with your choice.</div>
+    </div>
+    <div class="step">
+      <div class="step-num">3</div>
+      <div class="step-title">Make Payment</div>
+      <div class="step-desc">Pay via UPI, Paytm, PhonePe or any method — quick & secure.</div>
+    </div>
+    <div class="step">
+      <div class="step-num">4</div>
+      <div class="step-title">Get Access</div>
+      <div class="step-desc">Receive your login credentials instantly on WhatsApp. Enjoy! 🎉</div>
+    </div>
+  </div>
+</section>
+
+<!-- REVIEWS -->
+<section id="reviews">
+  <div class="section-header reveal">
+    <div class="section-label">Testimonials</div>
+    <div class="section-title">What Customers Say</div>
+  </div>
+  <div class="reviews-grid stagger-children">
+    <div class="review-card">
+      <div class="stars">★★★★★</div>
+      <div class="review-text">"Got Netflix + Spotify at just ₹149! Delivery was instant. Highly recommended bhai 🙌"</div>
+      <div class="reviewer">
+        <div class="avatar" style="background:#7c3aed">R</div>
+        <div><div class="reviewer-name">Rahul Sharma</div><div class="reviewer-loc">📍 Delhi</div></div>
+      </div>
+    </div>
+    <div class="review-card">
+      <div class="stars">★★★★★</div>
+      <div class="review-text">"Mega bundle liya, all 5 apps working perfectly. Best service in India for OTT!"</div>
+      <div class="reviewer">
+        <div class="avatar" style="background:#ec4899">P</div>
+        <div><div class="reviewer-name">Priya Verma</div><div class="reviewer-loc">📍 Mumbai</div></div>
+      </div>
+    </div>
+    <div class="review-card">
+      <div class="stars">★★★★★</div>
+      <div class="review-text">"YouTube Premium sirf ₹89 mein? Yaar serious ho? Maine turant 6 month ley liye 😂"</div>
+      <div class="reviewer">
+        <div class="avatar" style="background:#f59e0b">A</div>
+        <div><div class="reviewer-name">Arjun Singh</div><div class="reviewer-loc">📍 Jaipur</div></div>
+      </div>
+    </div>
+    <div class="review-card">
+      <div class="stars">★★★★★</div>
+      <div class="review-text">"Support bahut acha hai, koi bhi issue ho turant solve kar dete hain WhatsApp pe."</div>
+      <div class="reviewer">
+        <div class="avatar" style="background:#22c55e">N</div>
+        <div><div class="reviewer-name">Neha Patel</div><div class="reviewer-loc">📍 Ahmedabad</div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FAQ -->
+<section id="faq">
+  <div class="section-header reveal">
+    <div class="section-label">FAQ</div>
+    <div class="section-title">Frequently Asked Questions</div>
+  </div>
+  <div class="faq-list stagger-children">
+    <div class="faq-item">
+      <div class="faq-q" onclick="toggleFaq(this)">Is this safe and legal? <span class="arrow">▼</span></div>
+      <div class="faq-a">We provide shared family/group plan slots which is a common and widely used method. Your account security is our priority.</div>
+    </div>
+    <div class="faq-item">
+      <div class="faq-q" onclick="toggleFaq(this)">How fast do I get access? <span class="arrow">▼</span></div>
+      <div class="faq-a">We deliver within 5 minutes of payment confirmation via WhatsApp — usually even faster!</div>
+    </div>
+    <div class="faq-item">
+      <div class="faq-q" onclick="toggleFaq(this)">What if the account stops working? <span class="arrow">▼</span></div>
+      <div class="faq-a">We offer free replacement within the subscription period. Just message us on WhatsApp and we'll fix it immediately.</div>
+    </div>
+    <div class="faq-item">
+      <div class="faq-q" onclick="toggleFaq(this)">What payment methods do you accept? <span class="arrow">▼</span></div>
+      <div class="faq-a">We accept UPI (GPay, PhonePe, Paytm), bank transfer, and crypto. All payments are secured.</div>
+    </div>
+    <div class="faq-item">
+      <div class="faq-q" onclick="toggleFaq(this)">Can I get a refund? <span class="arrow">▼</span></div>
+      <div class="faq-a">We don't offer cash refunds, but we always replace or extend your subscription if any issue occurs during the subscription period.</div>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-top">
+    <div class="footer-brand">
+      <div class="logo">Stream<span>Deals</span></div>
+      <p>India's most trusted OTT subscription reseller. Serving 5000+ customers across India since 2022.</p>
+    </div>
+    <div class="footer-links">
+      <h4>Services</h4>
+      <ul>
+        <li><a href="#">Netflix</a></li>
+        <li><a href="#">Amazon Prime</a></li>
+        <li><a href="#">YouTube Premium</a></li>
+        <li><a href="#">Spotify</a></li>
+        <li><a href="#">Disney+ Hotstar</a></li>
+      </ul>
+    </div>
+    <div class="footer-links">
+      <h4>Company</h4>
+      <ul>
+        <li><a href="#">About Us</a></li>
+        <li><a href="#">Contact</a></li>
+        <li><a href="#">Terms of Service</a></li>
+        <li><a href="#">Privacy Policy</a></li>
+      </ul>
+    </div>
+    <div class="footer-links">
+      <h4>Contact</h4>
+      <ul>
+        <li><a href="https://wa.me/919999999999">💬 WhatsApp</a></li>
+        <li><a href="mailto:support@streamdeals.in">📧 Email Us</a></li>
+        <li><a href="#">📸 Instagram</a></li>
+        <li><a href="#">📘 Facebook</a></li>
+      </ul>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <span>© 2026 StreamDeals. All rights reserved.</span>
+    <span>Made with ❤️ in India 🇮🇳</span>
+  </div>
+</footer>
+
+<!-- WHATSAPP FLOAT BUTTON -->
+<a href="https://wa.me/919999999999" class="wa-float" title="Chat on WhatsApp">💬</a>
+
+<!-- ORDER MODAL -->
+<div class="modal-overlay" id="modalOverlay" onclick="closeModalOutside(event)">
+  <div class="modal">
+    <button class="modal-close" onclick="closeModal()">✕</button>
+    <h2>Place Your Order 🛒</h2>
+    <p>Fill below and we'll contact you on WhatsApp within 5 minutes!</p>
+    <div class="form-group">
+      <label>Your Name</label>
+      <input type="text" placeholder="e.g. Rahul Sharma" id="orderName"/>
+    </div>
+    <div class="form-group">
+      <label>WhatsApp Number</label>
+      <input type="tel" placeholder="+91 9999999999" id="orderPhone"/>
+    </div>
+    <div class="form-group">
+      <label>Service / Plan</label>
+      <select id="orderService">
+        <option>Netflix (Shared)</option>
+        <option>Amazon Prime</option>
+        <option>YouTube Premium</option>
+        <option>Disney+ Hotstar</option>
+        <option>Spotify Premium</option>
+        <option>Zee5 Premium</option>
+        <option>SonyLIV</option>
+        <option>Canva Pro</option>
+        <option>Starter Bundle – ₹149</option>
+        <option>Mega Bundle – ₹299</option>
+        <option>Ultimate Bundle – ₹499</option>
+      </select>
+    </div>
+    <div class="form-group">
+      <label>Duration</label>
+      <select id="orderDuration">
+        <option>1 Month</option>
+        <option>3 Months</option>
+        <option>6 Months</option>
+        <option>1 Year</option>
+      </select>
+    </div>
+    <button class="btn-primary" style="width:100%;margin-top:8px" onclick="submitOrder()">Send Order via WhatsApp ✉️</button>
+  </div>
+</div>
+
+<script>
+  // ── Load data from Admin Panel (localStorage) ──
+  function getData(key,def){try{const v=localStorage.getItem(key);return v?JSON.parse(v):def;}catch{return def;}}
+
+  const DEFAULT_SERVICES=[
+    {id:1,icon:'🎬',name:'Netflix',desc:'4K Ultra HD · 4 screens · All content · Hindi & English',price:149,label:'Shared Plan',cat:'video',stock:50,available:1},
+    {id:2,icon:'📦',name:'Amazon Prime',desc:'Prime Video + Free Delivery + Prime Music included',price:99,label:'Shared Plan',cat:'video',stock:40,available:1},
+    {id:3,icon:'▶️',name:'YouTube Premium',desc:'Ad-free YouTube · Background play · YouTube Music included',price:89,label:'Family Plan',cat:'video',stock:60,available:1},
+    {id:4,icon:'⭐',name:'Disney+ Hotstar',desc:'Disney, Marvel, Star Wars, Live Cricket & Sports',price:79,label:'Premium',cat:'video',stock:35,available:1},
+    {id:5,icon:'🎵',name:'Spotify Premium',desc:'Ad-free music · Offline downloads · Best quality audio',price:69,label:'Family Slot',cat:'music',stock:80,available:1},
+    {id:6,icon:'🕊️',name:'Zee5 Premium',desc:'Hindi serials, Bollywood movies, Originals & Live TV',price:59,label:'Shared',cat:'video',stock:25,available:1},
+    {id:7,icon:'🍿',name:'SonyLIV',desc:'WWE, EPL Football, Sony originals & Live TV',price:69,label:'Premium',cat:'video',stock:0,available:0},
+    {id:8,icon:'🧑‍💻',name:'Canva Pro',desc:'Premium templates, Brand Kit, Background remover & more',price:99,label:'Team Slot',cat:'other',stock:20,available:1},
+  ];
+
+  let services = getData('sd_services', DEFAULT_SERVICES);
+  let settings = getData('sd_settings', {wa:'919999999999',siteName:'StreamDeals',heroBadge:'5000+ Happy Customers India-Wide'});
+
+  // Apply settings to page
+  const waNum = settings.wa || '919999999999';
+  document.querySelectorAll('a[href*="wa.me"]').forEach(a=>{
+    a.href = `https://wa.me/${waNum}`;
+  });
+
+  // Render services grid dynamically
+  function renderServices(){
+    const grid = document.getElementById('servicesGrid');
+    if(!grid) return;
+    grid.innerHTML = services.map(s=>`
+      <div class="service-card" data-cat="${s.cat}" ${!s.available?'style="opacity:.6"':''}>
+        <div class="service-icon">${s.icon}</div>
+        <div class="service-name">${s.name}${!s.available?'  <span style="font-size:.7rem;background:#ef444430;color:#ef4444;padding:2px 8px;border-radius:999px;vertical-align:middle">Out of Stock</span>':''}</div>
+        <div class="service-desc">${s.desc}</div>
+        <div class="service-price">
+          <div>
+            <div class="price">₹${s.price}<span style="font-size:.7rem;font-weight:500;color:var(--muted)">/mo</span></div>
+            <div style="font-size:.75rem;color:var(--muted)">${s.label}</div>
+          </div>
+          ${s.available
+            ? `<button class="buy-btn" onclick="openModal('${s.name}')">Buy Now</button>`
+            : `<button class="buy-btn" style="background:#555;cursor:not-allowed">Sold Out</button>`}
+        </div>
+      </div>
+    `).join('');
+  }
+
+  // Populate order modal dropdown from services
+  function populateOrderSelect(){
+    const sel = document.getElementById('orderService');
+    if(!sel) return;
+    sel.innerHTML = services.filter(s=>s.available).map(s=>`<option>${s.name} — ₹${s.price}/mo</option>`).join('')
+      + '<option>── Bundles ──</option>'
+      + (getData('sd_bundles',[]).map(b=>`<option>${b.name} — ₹${b.price}/mo</option>`).join(''));
+  }
+
+  renderServices();
+  populateOrderSelect();
+
+  function openModal(service) {
+    document.getElementById('modalOverlay').classList.add('show');
+    if (service) {
+      const sel = document.getElementById('orderService');
+      for (let o of sel.options) {
+        if (o.text.includes(service)) { sel.value = o.value; break; }
+      }
+    }
+  }
+  function closeModal() { document.getElementById('modalOverlay').classList.remove('show'); }
+  function closeModalOutside(e) { if (e.target.id === 'modalOverlay') closeModal(); }
+
+  function submitOrder() {
+    const name = document.getElementById('orderName').value.trim();
+    const phone = document.getElementById('orderPhone').value.trim();
+    const service = document.getElementById('orderService').value;
+    const duration = document.getElementById('orderDuration').value;
+    if (!name || !phone) { alert('Please fill your name and WhatsApp number!'); return; }
+    const msg = encodeURIComponent(`Hello! I want to order:\n\n👤 Name: ${name}\n📱 Phone: ${phone}\n📦 Service: ${service}\n⏳ Duration: ${duration}\n\nPlease confirm my order. Thank you!`);
+    window.open(`https://wa.me/${waNum}?text=${msg}`, '_blank');
+    closeModal();
+  }
+
+  function toggleFaq(el) { el.parentElement.classList.toggle('open'); }
+
+  function filterTab(btn, cat) {
+    document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+    btn.classList.add('active');
+    document.querySelectorAll('.service-card').forEach(card => {
+      card.style.display = (cat === 'all' || card.dataset.cat === cat) ? '' : 'none';
+    });
+  }
+
+  /* ═══════════════════════════════════════
+     SCROLL ANIMATIONS
+  ═══════════════════════════════════════ */
+
+  // 1. Navbar shrink on scroll
+  window.addEventListener('scroll', () => {
+    document.querySelector('nav').classList.toggle('scrolled', window.scrollY > 60);
+  }, { passive: true });
+
+  // 2. Hero subtle parallax
+  window.addEventListener('scroll', () => {
+    const hero = document.querySelector('.hero');
+    if (hero) {
+      const offset = window.scrollY;
+      hero.style.backgroundPositionY = `${offset * 0.4}px`;
+    }
+  }, { passive: true });
+
+  // 3. IntersectionObserver — reveal elements
+  const revealObserver = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        entry.target.classList.add('visible');
+        revealObserver.unobserve(entry.target);
+      }
+    });
+  }, { threshold: 0.12, rootMargin: '0px 0px -40px 0px' });
+
+  // Observe all .reveal elements (section headers etc.)
+  document.querySelectorAll('.reveal').forEach(el => revealObserver.observe(el));
+
+  // 4. Stagger grid/list children
+  const staggerObserver = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        entry.target.classList.add('visible');
+        staggerObserver.unobserve(entry.target);
+      }
+    });
+  }, { threshold: 0.08, rootMargin: '0px 0px -30px 0px' });
+
+  document.querySelectorAll('.stagger-children').forEach(el => staggerObserver.observe(el));
+
+  // 5. Trust bar
+  const trustBar = document.getElementById('trustBar');
+  if (trustBar) {
+    const trustObs = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('visible');
+          trustObs.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.2 });
+    trustObs.observe(trustBar);
+  }
+
+  // 6. Re-observe after services dynamically rendered
+  function observeNewCards() {
+    document.querySelectorAll('.stagger-children').forEach(el => {
+      el.classList.remove('visible');
+      staggerObserver.observe(el);
+    });
+    // small delay so DOM is painted first
+    setTimeout(() => {
+      document.querySelectorAll('.stagger-children').forEach(el => staggerObserver.observe(el));
+    }, 100);
+  }
+
+  // 7. Number counter animation for trust bar items
+  function animateCounter(el, target, suffix='') {
+    let start = 0;
+    const duration = 1600;
+    const step = 16;
+    const increment = target / (duration / step);
+    const timer = setInterval(() => {
+      start += increment;
+      if (start >= target) { start = target; clearInterval(timer); }
+      el.textContent = Math.floor(start).toLocaleString() + suffix;
+    }, step);
+  }
+
+  // Trigger counters when trust bar becomes visible
+  if (trustBar) {
+    const counterObs = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          // find bold numbers inside trust items and animate them
+          const counters = [
+            { selector: '.trust-item:nth-child(1) b', value: 5, suffix: ' min' },
+            { selector: '.trust-item:nth-child(3) b', value: 24, suffix: '/7' },
+            { selector: '.trust-item:nth-child(4) b', value: 100, suffix: '%' },
+          ];
+          counterObs.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.5 });
+    counterObs.observe(trustBar);
+  }
+
+  // 8. Smooth hover tilt on service cards
+  document.addEventListener('mousemove', (e) => {
+    const card = e.target.closest('.service-card');
+    if (!card) {
+      document.querySelectorAll('.service-card').forEach(c => c.style.transform = '');
+      return;
+    }
+    const rect = card.getBoundingClientRect();
+    const x = ((e.clientX - rect.left) / rect.width  - 0.5) * 10;
+    const y = ((e.clientY - rect.top)  / rect.height - 0.5) * 10;
+    card.style.transform = `perspective(600px) rotateX(${-y}deg) rotateY(${x}deg) translateY(-4px)`;
+  });
+  document.addEventListener('mouseleave', () => {
+    document.querySelectorAll('.service-card').forEach(c => c.style.transform = '');
+  }, true);
+
+  // 9. Pricing card tilt
+  document.addEventListener('mousemove', (e) => {
+    const card = e.target.closest('.pricing-card');
+    if (!card) return;
+    const rect = card.getBoundingClientRect();
+    const x = ((e.clientX - rect.left) / rect.width  - 0.5) * 8;
+    const y = ((e.clientY - rect.top)  / rect.height - 0.5) * 8;
+    if (!card.classList.contains('popular')) {
+      card.style.transform = `perspective(700px) rotateX(${-y}deg) rotateY(${x}deg) translateY(-4px)`;
+    }
+  });
+
+  // Reset pricing card on mouse leave
+  document.querySelectorAll('.pricing-card').forEach(card => {
+    card.addEventListener('mouseleave', () => {
+      card.style.transform = card.classList.contains('popular') ? 'scale(1.03)' : '';
+    });
+  });
+
+  // 10. Scroll progress bar
+  const progressBar = document.createElement('div');
+  progressBar.style.cssText = `
+    position:fixed;top:0;left:0;height:3px;z-index:9999;
+    background:linear-gradient(90deg,#7c3aed,#a855f7,#ec4899);
+    width:0%;transition:width 0.1s linear;pointer-events:none;
+  `;
+  document.body.appendChild(progressBar);
+  window.addEventListener('scroll', () => {
+    const scrollTop = window.scrollY;
+    const docHeight = document.documentElement.scrollHeight - window.innerHeight;
+    progressBar.style.width = `${(scrollTop / docHeight) * 100}%`;
+  }, { passive: true });
+
+  // 11. Floating logos continuous scroll shine
+  document.querySelectorAll('.float-logo').forEach((logo, i) => {
+    logo.style.animationDelay = `${i * 0.3}s`;
+  });
+
+  // Initial observe call after services render
+  setTimeout(observeNewCards, 300);
+
+  /* ═══════════════════════════════════════
+     50/50 SPLIT-SCREEN COUNTER-SLIDING SHOWCASE
+  ═══════════════════════════════════════ */
+  const SPLIT_SLIDES = [
+    {
+      title: 'NETFLIX',
+      service: 'Netflix',
+      lines: ['4K ULTRA HD', '4 SCREENS · SHARED', '₹149 / MONTH'],
+      cta: 'ORDER NETFLIX NOW',
+      leftBg: 'linear-gradient(135deg, #2b0909 0%, #991b1b 100%)',
+      rightBg: 'linear-gradient(135deg, #111116 0%, #2a0a0a 100%)',
+      titleStyle: 'color:#ffffff',
+      iconLeft: '🎬',
+      iconRight: '🍿'
+    },
+    {
+      title: 'PRIMEVIDEO',
+      service: 'Amazon Prime',
+      lines: ['MOVIES & SERIES', 'FREE DELIVERY + MUSIC', '₹99 / MONTH'],
+      cta: 'ORDER PRIME NOW',
+      leftBg: 'linear-gradient(135deg, #06283d 0%, #0284c7 100%)',
+      rightBg: 'linear-gradient(135deg, #0c192c 0%, #1e3a5f 100%)',
+      titleStyle: 'background:linear-gradient(90deg,#e0f2fe,#38bdf8);-webkit-background-clip:text;-webkit-text-fill-color:transparent',
+      iconLeft: '📦',
+      iconRight: '📺'
+    },
+    {
+      title: 'YOUTUBE',
+      service: 'YouTube Premium',
+      lines: ['ZERO ADS · OFFLINE', 'BACKGROUND PLAY + MUSIC', '₹89 / MONTH'],
+      cta: 'ORDER YOUTUBE NOW',
+      leftBg: 'linear-gradient(135deg, #dc2626 0%, #991b1b 100%)',
+      rightBg: 'linear-gradient(135deg, #18181b 0%, #3f1515 100%)',
+      titleStyle: 'background:linear-gradient(90deg,#fef08a,#fca5a5);-webkit-background-clip:text;-webkit-text-fill-color:transparent',
+      iconLeft: '▶️',
+      iconRight: '🎧'
+    },
+    {
+      title: 'SPOTIFY',
+      service: 'Spotify Premium',
+      lines: ['LOSSLESS AUDIO', 'AD-FREE · DOWNLOADS', '₹69 / MONTH'],
+      cta: 'ORDER SPOTIFY NOW',
+      leftBg: 'linear-gradient(135deg, #14532d 0%, #16a34a 100%)',
+      rightBg: 'linear-gradient(135deg, #0f172a 0%, #14532d 100%)',
+      titleStyle: 'background:linear-gradient(90deg,#dcfce7,#86efac);-webkit-background-clip:text;-webkit-text-fill-color:transparent',
+      iconLeft: '🎵',
+      iconRight: '🎶'
+    }
+  ];
+
+  let splitIndex = 0;
+  let splitTimer = null;
+
+  function initSplitShowcase() {
+    const leftCol = document.getElementById('splitLeft');
+    const rightCol = document.getElementById('splitRight');
+    const dotsWrap = document.getElementById('splitDots');
+    if (!leftCol || !rightCol || !dotsWrap) return;
+
+    leftCol.innerHTML = SPLIT_SLIDES.map((s, i) => `
+      <div class="split-slide" style="background:${s.leftBg};transform:translateY(${i === 0 ? '0%' : '100%'})">
+        <div class="split-bg">${s.iconLeft}</div>
+        <div class="split-overlay">
+          <div class="split-sub">${s.lines.join('<br>')}</div>
+          <div class="split-title" style="${s.titleStyle}">${s.title}</div>
+          <div class="split-cta" onclick="openModal('${s.service}')">${s.cta}</div>
+        </div>
+      </div>
+    `).join('');
+
+    rightCol.innerHTML = SPLIT_SLIDES.map((s, i) => `
+      <div class="split-slide" style="background:${s.rightBg};transform:translateY(${i === 0 ? '0%' : '-100%'})">
+        <div class="split-bg">${s.iconRight}</div>
+        <div class="split-overlay">
+          <div class="split-sub">${s.lines.join('<br>')}</div>
+          <div class="split-title" style="${s.titleStyle}">${s.title}</div>
+          <div class="split-cta" onclick="openModal('${s.service}')">${s.cta}</div>
+        </div>
+      </div>
+    `).join('');
+
+    dotsWrap.innerHTML = SPLIT_SLIDES.map((_, i) => `
+      <div class="split-dot ${i === 0 ? 'active' : ''}" onclick="goToSplitSlide(${i})"></div>
+    `).join('');
+
+    startSplitAuto();
+  }
+
+  function goToSplitSlide(nextIdx) {
+    if (nextIdx === splitIndex) return;
+    const leftSlides = document.querySelectorAll('#splitLeft .split-slide');
+    const rightSlides = document.querySelectorAll('#splitRight .split-slide');
+    const dots = document.querySelectorAll('#splitDots .split-dot');
+    const prevIdx = splitIndex;
+    splitIndex = nextIdx;
+
+    // Left column slides UP (old -> -100%, new -> 100% -> 0%)
+    leftSlides[nextIdx].style.transition = 'none';
+    leftSlides[nextIdx].style.transform = 'translateY(100%)';
+    // Right column slides DOWN (old -> +100%, new -> -100% -> 0%)
+    rightSlides[nextIdx].style.transition = 'none';
+    rightSlides[nextIdx].style.transform = 'translateY(-100%)';
+
+    void leftSlides[nextIdx].offsetHeight;
+
+    leftSlides[prevIdx].style.transition = 'transform 0.72s cubic-bezier(0.77, 0, 0.175, 1)';
+    leftSlides[nextIdx].style.transition = 'transform 0.72s cubic-bezier(0.77, 0, 0.175, 1)';
+    rightSlides[prevIdx].style.transition = 'transform 0.72s cubic-bezier(0.77, 0, 0.175, 1)';
+    rightSlides[nextIdx].style.transition = 'transform 0.72s cubic-bezier(0.77, 0, 0.175, 1)';
+
+    leftSlides[prevIdx].style.transform = 'translateY(-100%)';
+    leftSlides[nextIdx].style.transform = 'translateY(0%)';
+    rightSlides[prevIdx].style.transform = 'translateY(100%)';
+    rightSlides[nextIdx].style.transform = 'translateY(0%)';
+
+    dots.forEach((d, i) => d.classList.toggle('active', i === splitIndex));
+  }
+
+  function nextSplitSlide() {
+    goToSplitSlide((splitIndex + 1) % SPLIT_SLIDES.length);
+    startSplitAuto();
+  }
+  function prevSplitSlide() {
+    goToSplitSlide((splitIndex - 1 + SPLIT_SLIDES.length) % SPLIT_SLIDES.length);
+    startSplitAuto();
+  }
+  function startSplitAuto() {
+    clearInterval(splitTimer);
+    splitTimer = setInterval(() => goToSplitSlide((splitIndex + 1) % SPLIT_SLIDES.length), 3200);
+  }
+
+  initSplitShowcase();
+</script>
+</body>
+</html>
